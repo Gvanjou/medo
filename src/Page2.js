@@ -286,18 +286,18 @@ const Page2 = ({ onNext }) => {
 
   return (
     <div className="relative w-full min-h-[120svh] bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-x-hidden">
-      <div className="relative min-h-[120svh] w-full pb-24">
+      <div className="relative min-h-[120svh] w-full pb-28">
       {/* Main content container - fully responsive */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="relative w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-12 pb-24 sm:pb-12"
+        className="relative w-full max-w-4xl mx-auto px-3 sm:px-6 md:px-8 py-6 sm:py-12 pb-28 sm:pb-12"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 48px)' }}
       >
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 md:p-12 border border-pink-100">
           <motion.div
-            className="text-gray-800 text-base sm:text-lg md:text-xl leading-relaxed font-serif"
+            className="text-gray-800 text-[15px] leading-relaxed sm:text-lg md:text-xl font-serif"
             style={{ whiteSpace: 'pre-wrap' }}
           >
             {displayedText}
@@ -312,27 +312,28 @@ const Page2 = ({ onNext }) => {
             )}
           </motion.div>
 
-          {/* Next button - fully responsive with better z-index */}
-          {showNextButton && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mt-6 sm:mt-8 flex justify-center sticky bottom-6 z-[80] pb-8"
-            >
-              <motion.button
-                onClick={onNext}
-                whileHover={{ scale: 1.05, boxShadow: '0 10px 30px rgba(236, 72, 153, 0.3)' }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-full font-semibold text-base sm:text-lg shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all duration-300 pointer-events-auto"
-                style={{ position: 'relative', zIndex: 90 }}
-              >
-                →
-              </motion.button>
-            </motion.div>
-          )}
         </div>
       </motion.div>
+      {/* Next button - fixed to viewport for very small phones */}
+      {showNextButton && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="fixed left-0 right-0 bottom-4 sm:bottom-6 z-[70] flex justify-center px-4 pointer-events-none"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <motion.button
+            onClick={onNext}
+            whileHover={{ scale: 1.05, boxShadow: '0 10px 30px rgba(236, 72, 153, 0.3)' }}
+            whileTap={{ scale: 0.95 }}
+            className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-full font-semibold text-base sm:text-lg shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all duration-300 pointer-events-auto"
+            style={{ position: 'relative', zIndex: 90 }}
+          >
+            &rarr;
+          </motion.button>
+        </motion.div>
+      )}
       </div>
 
       {/* Flowers animation - COVERS EVERYTHING with high z-index */}
