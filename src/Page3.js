@@ -238,7 +238,6 @@ const Page3 = ({ onNext }) => {
             animate={showPhotos ? { opacity: 1 } : {}}
             transition={{ delay: 0.6 }}
           >
-            👆 Swipe to explore memories
           </motion.p>
 
           {/* Next button - responsive */}
