@@ -80,10 +80,13 @@ const Page2 = ({ onNext }) => {
   const [showCursor, setShowCursor] = useState(true);
   const [flowers, setFlowers] = useState([]);
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
+  const [flowersReady, setFlowersReady] = useState(false);
 
   const typingIntervalRef = useRef(null);
   const timersRef = useRef([]);
   const readingDelayMsRef = useRef(null);
+  const flowerIntervalRef = useRef(null);
+  const flowerIdRef = useRef(0);
 
   const englishText = `
 ჩემო მედოოოოოო, ხო იცი, სიტყვიერად ვერ გადმოვცემ ხოლმე, როგორ მიყვარხარ. 
@@ -122,11 +125,6 @@ const Page2 = ({ onNext }) => {
 
         const t1 = window.setTimeout(() => {
           setShowFlowers(true);
-          // Show next button after flowers are clearly visible.
-          const t2 = window.setTimeout(() => {
-            setShowNextButton(true);
-          }, 2000);
-          timersRef.current.push(t2);
         }, readingDelayMsRef.current);
         timersRef.current.push(t1);
       }
@@ -149,6 +147,7 @@ const Page2 = ({ onNext }) => {
       if (typingIntervalRef.current) window.clearInterval(typingIntervalRef.current);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+      if (flowerIntervalRef.current) window.clearInterval(flowerIntervalRef.current);
     };
   }, [startTyping]);
 
@@ -192,79 +191,108 @@ const Page2 = ({ onNext }) => {
     }
   };
 
+  const createFlower = useCallback(() => {
+    const from = edgeStarts[flowerIdRef.current % edgeStarts.length];
+    const size = Math.round(Math.random() * 40 + 35);
+    const start = makeStartXY(from, viewport.w, viewport.h);
+    const landX = Math.random() * Math.max(0, viewport.w - size);
+    const landY = Math.random() * Math.max(0, viewport.h - size);
+
+    // Edge bounce bounds (keep the flower fully on screen)
+    const maxX = Math.max(0, viewport.w - size);
+    const maxY = Math.max(0, viewport.h - size);
+
+    // Different x/y periods so motion feels random, but still bounces off edges.
+    const bounceXDuration = Math.random() * 6 + 6; // 6..12s
+    const bounceYDuration = Math.random() * 6 + 7; // 7..13s
+
+    // Random bounce patterns so they don't all move the same direction at once.
+    const makeBounceSeq = (max) => {
+      const patterns = [
+        [0, max, 0, max],
+        [0, max, 0, 0],
+        [0, 0, max, 0],
+        [max, 0, max, 0],
+        [max, 0, max, max],
+        [max, max, 0, max],
+      ];
+      return patterns[Math.floor(Math.random() * patterns.length)];
+    };
+
+    const bounceXSequence = makeBounceSeq(maxX);
+    const bounceYSequence = makeBounceSeq(maxY);
+
+    const phaseOffsetX = Math.random() * 3; // 0..3s offset
+    const phaseOffsetY = Math.random() * 3;
+
+    const id = `flower-${flowerIdRef.current++}`;
+
+    return {
+      id,
+      delay: Math.random() * 1.2,
+      size,
+      imageSrc: flowerSources[flowerIdRef.current % flowerSources.length],
+      spinDuration: Math.random() * 0.6 + 0.7,
+      startX: start.x,
+      startY: start.y,
+      landX,
+      landY,
+      maxX,
+      maxY,
+      bounceXDuration,
+      bounceYDuration,
+      bounceXSequence,
+      bounceYSequence,
+      phaseOffsetX,
+      phaseOffsetY,
+    };
+  }, [edgeStarts, flowerSources, viewport.h, viewport.w]);
+
   useEffect(() => {
     if (!showFlowers) return;
     // Wait until we know viewport size.
     if (!viewport.w || !viewport.h) return;
 
-    // Generate once so flowers do NOT jump/re-randomize on re-render.
-    const nextFlowers = Array.from({ length: 80 }).map((_, i) => {
-      const from = edgeStarts[i % edgeStarts.length];
-      const size = Math.round(Math.random() * 40 + 35);
-      const start = makeStartXY(from, viewport.w, viewport.h);
-      const landX = Math.random() * Math.max(0, viewport.w - size);
-      const landY = Math.random() * Math.max(0, viewport.h - size);
+    setFlowersReady(false);
 
-      // Edge bounce bounds (keep the flower fully on screen)
-      const maxX = Math.max(0, viewport.w - size);
-      const maxY = Math.max(0, viewport.h - size);
+    const initialCount = 45;
+    const seedFlowers = Array.from({ length: initialCount }).map(() => createFlower());
+    setFlowers(seedFlowers);
+    setFlowersReady(true);
 
-      // Different x/y periods so motion feels random, but still bounces off edges.
-      const bounceXDuration = Math.random() * 6 + 6; // 6..12s
-      const bounceYDuration = Math.random() * 6 + 7; // 7..13s
+    if (flowerIntervalRef.current) window.clearInterval(flowerIntervalRef.current);
+    flowerIntervalRef.current = window.setInterval(() => {
+      setFlowers((prev) => {
+        const next = [...prev, createFlower()];
+        const cap = 140;
+        if (next.length > cap) next.splice(0, next.length - cap);
+        return next;
+      });
+    }, 380);
 
-      // Random bounce patterns so they don't all move the same direction at once.
-      const makeBounceSeq = (max) => {
-        const patterns = [
-          [0, max, 0, max],
-          [0, max, 0, 0],
-          [0, 0, max, 0],
-          [max, 0, max, 0],
-          [max, 0, max, max],
-          [max, max, 0, max],
-        ];
-        return patterns[Math.floor(Math.random() * patterns.length)];
-      };
+    return () => {
+      if (flowerIntervalRef.current) window.clearInterval(flowerIntervalRef.current);
+      flowerIntervalRef.current = null;
+    };
+  }, [createFlower, showFlowers, viewport.h, viewport.w]);
 
-      const bounceXSequence = makeBounceSeq(maxX);
-      const bounceYSequence = makeBounceSeq(maxY);
-
-      const phaseOffsetX = Math.random() * 3; // 0..3s offset
-      const phaseOffsetY = Math.random() * 3;
-
-      return {
-        id: `flower-${i}`,
-        delay: Math.random() * 1.2,
-        size,
-        imageSrc: flowerSources[i % flowerSources.length],
-        spinDuration: Math.random() * 0.6 + 0.7,
-        startX: start.x,
-        startY: start.y,
-        landX,
-        landY,
-        maxX,
-        maxY,
-        bounceXDuration,
-        bounceYDuration,
-        bounceXSequence,
-        bounceYSequence,
-        phaseOffsetX,
-        phaseOffsetY,
-      };
-    });
-
-    setFlowers(nextFlowers);
-  }, [edgeStarts, flowerSources, showFlowers, viewport.h, viewport.w]);
+  useEffect(() => {
+    if (!showFlowers || !flowersReady) return;
+    const t = window.setTimeout(() => {
+      setShowNextButton(true);
+    }, 1500);
+    return () => window.clearTimeout(t);
+  }, [flowersReady, showFlowers]);
 
   return (
-    <div className="relative w-full min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-x-hidden">
-      <div className="relative min-h-screen w-full">
+    <div className="relative w-full min-h-[120svh] bg-gradient-to-br from-pink-50 via-rose-50 to-pink-100 overflow-x-hidden">
+      <div className="relative min-h-[120svh] w-full pb-24">
       {/* Main content container - fully responsive */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="relative z-20 w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-12 pb-24 sm:pb-12"
+        className="relative w-full max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-12 pb-24 sm:pb-12"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 48px)' }}
       >
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 md:p-12 border border-pink-100">
@@ -290,16 +318,16 @@ const Page2 = ({ onNext }) => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="mt-6 sm:mt-8 flex justify-center relative z-[100] pb-8"
+              className="mt-6 sm:mt-8 flex justify-center sticky bottom-6 z-[80] pb-8"
             >
               <motion.button
                 onClick={onNext}
                 whileHover={{ scale: 1.05, boxShadow: '0 10px 30px rgba(236, 72, 153, 0.3)' }}
                 whileTap={{ scale: 0.95 }}
                 className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-full font-semibold text-base sm:text-lg shadow-lg hover:from-pink-600 hover:to-rose-600 transition-all duration-300 pointer-events-auto"
-                style={{ position: 'relative', zIndex: 100 }}
+                style={{ position: 'relative', zIndex: 90 }}
               >
-                Next →
+                →
               </motion.button>
             </motion.div>
           )}
@@ -316,7 +344,7 @@ const Page2 = ({ onNext }) => {
           width: '100%', 
           height: '100%', 
           pointerEvents: 'none', 
-          zIndex: 10,
+          zIndex: 40,
           overflow: 'hidden'
         }}>
           {flowers.map((flower) => (
