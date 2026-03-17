@@ -5,6 +5,7 @@ import Page2 from './Page2';
 import Page3 from './Page3';
 import Page4 from './Page4';
 import MiniMusicPlayer from './MiniMusicPlayer';
+import AutomatonPage from './AutomatonPage';
 
 const Page1 = ({ onNext, audioRef }) => {
   const [hearts, setHearts] = useState([]);
@@ -119,7 +120,12 @@ const Page1 = ({ onNext, audioRef }) => {
 };
 
 const App = () => {
-  const [currentPage, setCurrentPage] = useState(0);
+  const isAutomatonDirect =
+    typeof window !== 'undefined' &&
+    (window.location.hash === '#automaton' ||
+     window.location.search.includes('automaton'));
+
+  const [currentPage, setCurrentPage] = useState(isAutomatonDirect ? 4 : 0);
   const [playerAudioRef, setPlayerAudioRef] = useState(null);
 
   const handleNext = () => {
@@ -174,7 +180,19 @@ const App = () => {
             transition={{ duration: 0.6, ease: 'easeInOut' }}
             className="absolute inset-0"
           >
-            <Page4 />
+            <Page4 onNext={handleNext} />
+          </motion.div>
+        )}
+
+        {currentPage === 4 && (
+          <motion.div
+            key="automaton"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.6, ease: 'easeInOut' }}
+            className="absolute inset-0 overflow-y-auto"
+          >
+            <AutomatonPage />
           </motion.div>
         )}
       </AnimatePresence>
