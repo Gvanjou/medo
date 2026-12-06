@@ -136,7 +136,7 @@ const App = () => {
             initial={{ opacity: 1 }}
             exit={{ y: '-100%' }}
             transition={{ duration: 0.6, ease: 'easeInOut' }}
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-y-auto"
           >
             <Page1 onNext={handleNext} audioRef={playerAudioRef} />
           </motion.div>
@@ -148,7 +148,7 @@ const App = () => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: 'easeInOut' }}
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-y-auto"
           >
             <Page2 onNext={handleNext} />
           </motion.div>
@@ -160,7 +160,7 @@ const App = () => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: 'easeInOut' }}
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-y-auto"
           >
             <Page3 onNext={handleNext} />
           </motion.div>
@@ -172,7 +172,7 @@ const App = () => {
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: 'easeInOut' }}
-            className="absolute inset-0"
+            className="absolute inset-0 overflow-y-auto"
           >
             <Page4 />
           </motion.div>
